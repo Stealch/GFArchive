@@ -33,11 +33,9 @@ namespace VitalEngine.Archive.Readers
 
             try
             {
-                using (var stream = File.OpenRead(fatPath))
-                using (var reader = new BinaryReader(stream, Encoding.UTF8, true))
-                {
-                    return ReadArchiveInternal(reader, CancellationToken.None);
-                }
+                using var stream = File.OpenRead(fatPath);
+                using var reader = new BinaryReader(stream, Encoding.UTF8, true);
+                return ReadArchiveInternal(reader, CancellationToken.None);
             }
             catch (ArchiveException)
             {
@@ -64,12 +62,10 @@ namespace VitalEngine.Archive.Readers
 
             try
             {
-                using (var stream = File.OpenRead(fatPath))
-                using (var reader = new BinaryReader(stream, Encoding.UTF8, true))
-                {
-                    var result = ReadArchiveInternal(reader, cancellationToken);
-                    return Task.FromResult(result);
-                }
+                using var stream = File.OpenRead(fatPath);
+                using var reader = new BinaryReader(stream, Encoding.UTF8, true);
+                var result = ReadArchiveInternal(reader, cancellationToken);
+                return Task.FromResult(result);
             }
             catch (ArchiveException)
             {

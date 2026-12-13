@@ -60,30 +60,28 @@ namespace VitalEngine.Archive.Extractors
                     throw new ArchiveNotFoundException(containerPath);
                 }
 
-                using (var containerStream = File.OpenRead(containerPath))
+                using var containerStream = File.OpenRead(containerPath);
+                var buffer = new byte[BufferSize];
+
+                foreach (var entry in entries)
                 {
-                    var buffer = new byte[BufferSize];
+                    cancellationToken.ThrowIfCancellationRequested();
 
-                    foreach (var entry in entries)
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
+                    var outputPath = Path.Combine(outputDirectory, entry.FullPath);
+                    var outputDir = Path.GetDirectoryName(outputPath);
 
-                        var outputPath = Path.Combine(outputDirectory, entry.FullPath);
-                        var outputDir = Path.GetDirectoryName(outputPath);
+                    if (!string.IsNullOrEmpty(outputDir))
+                        Directory.CreateDirectory(outputDir);
 
-                        if (!string.IsNullOrEmpty(outputDir))
-                            Directory.CreateDirectory(outputDir);
+                    ExtractFile(
+                        containerStream,
+                        entry,
+                        outputPath,
+                        buffer);
 
-                        ExtractFile(
-                            containerStream,
-                            entry,
-                            outputPath,
-                            buffer);
-
-                        processedFiles++;
-                        var progress = (int)((double)processedFiles / totalFiles * 100);
-                        progressReporter?.Report(progress, $"{entry.FullPath} ({processedFiles}/{totalFiles})");
-                    }
+                    processedFiles++;
+                    var progress = (int)((double)processedFiles / totalFiles * 100);
+                    progressReporter?.Report(progress, $"{entry.FullPath} ({processedFiles}/{totalFiles})");
                 }
             }
 
@@ -149,30 +147,28 @@ namespace VitalEngine.Archive.Extractors
                     continue;
                 }
 
-                using (var containerStream = File.OpenRead(containerPath))
+                using var containerStream = File.OpenRead(containerPath);
+                var buffer = new byte[BufferSize];
+
+                foreach (var entry in entriesInContainer)
                 {
-                    var buffer = new byte[BufferSize];
+                    cancellationToken.ThrowIfCancellationRequested();
 
-                    foreach (var entry in entriesInContainer)
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
+                    var outputPath = Path.Combine(outputDirectory, entry.FullPath);
+                    var outputDir = Path.GetDirectoryName(outputPath);
 
-                        var outputPath = Path.Combine(outputDirectory, entry.FullPath);
-                        var outputDir = Path.GetDirectoryName(outputPath);
+                    if (!string.IsNullOrEmpty(outputDir))
+                        Directory.CreateDirectory(outputDir);
 
-                        if (!string.IsNullOrEmpty(outputDir))
-                            Directory.CreateDirectory(outputDir);
+                    ExtractFile(
+                        containerStream,
+                        entry,
+                        outputPath,
+                        buffer);
 
-                        ExtractFile(
-                            containerStream,
-                            entry,
-                            outputPath,
-                            buffer);
-
-                        processedFiles++;
-                        var progress = (int)((double)processedFiles / totalFiles * 100);
-                        progressReporter?.Report(progress, $"{entry.FullPath} ({processedFiles}/{totalFiles})");
-                    }
+                    processedFiles++;
+                    var progress = (int)((double)processedFiles / totalFiles * 100);
+                    progressReporter?.Report(progress, $"{entry.FullPath} ({processedFiles}/{totalFiles})");
                 }
             }
 
@@ -187,20 +183,18 @@ namespace VitalEngine.Archive.Extractors
         {
             containerStream.Seek(entry.Offset, SeekOrigin.Begin);
 
-            using (var outputStream = File.Create(outputPath))
+            using var outputStream = File.Create(outputPath);
+            long remaining = entry.Size;
+            while (remaining > 0)
             {
-                long remaining = entry.Size;
-                while (remaining > 0)
-                {
-                    var toRead = (int)Math.Min(remaining, buffer.Length);
-                    var read = containerStream.Read(buffer, 0, toRead);
+                var toRead = (int)Math.Min(remaining, buffer.Length);
+                var read = containerStream.Read(buffer, 0, toRead);
 
-                    if (read == 0)
-                        break;
+                if (read == 0)
+                    break;
 
-                    outputStream.Write(buffer, 0, read);
-                    remaining -= read;
-                }
+                outputStream.Write(buffer, 0, read);
+                remaining -= read;
             }
         }
     }

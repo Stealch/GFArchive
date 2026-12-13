@@ -26,12 +26,10 @@ namespace VitalEngine.Archive.Services
                 if (fileInfo.Length == 0)
                     return false;
 
-                using (var stream = File.OpenRead(fatPath))
-                {
-                    var buffer = new byte[4];
-                    var read = stream.Read(buffer, 0, 4);
-                    return read == 4 && buffer.Length > 0;
-                }
+                using var stream = File.OpenRead(fatPath);
+                var buffer = new byte[4];
+                var read = stream.Read(buffer, 0, 4);
+                return read == 4 && buffer.Length > 0;
             }
             catch (Exception)
             {
@@ -55,13 +53,11 @@ namespace VitalEngine.Archive.Services
                 if (fileInfo.Length == 0)
                     return false;
 
-                using (var stream = File.OpenRead(fatPath))
-                {
-                    var buffer = new byte[4];
-                    var read = await stream.ReadAsync(buffer, 0, 4, cancellationToken)
-                        .ConfigureAwait(false);
-                    return read == 4 && buffer.Length > 0;
-                }
+                using var stream = File.OpenRead(fatPath);
+                var buffer = new byte[4];
+                var read = await stream.ReadAsync(buffer, 0, 4, cancellationToken)
+                    .ConfigureAwait(false);
+                return read == 4 && buffer.Length > 0;
             }
             catch (Exception)
             {
